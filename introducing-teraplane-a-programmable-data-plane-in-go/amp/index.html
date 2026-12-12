@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html amp lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Introducing Teraplane: a programmable data plane in Go</title>
+
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+
+    <link rel="icon" href="../../favicon.png" type="image/png" />
+    <link rel="canonical" href="https://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    
+    <meta property="og:site_name" content="Andree&#x27;s Musings" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Introducing Teraplane: a programmable data plane in Go" />
+    <meta property="og:description" content="A 100G software router, a programmable packet processing engine, and a whole lot of fun with Go.  If you&#x27;ve followed my blog over the last few years, you probably know by now that I really enjoy making packets go fast in software. I&#x27;m a network engineer at heart, but I" />
+    <meta property="og:url" content="https://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/" />
+    <meta property="og:image" content="http://toonk.io/content/images/2026/12/teraplane-hero-2000x1125--2--1.png" />
+    <meta property="article:published_time" content="2026-12-06T20:37:02.000Z" />
+    <meta property="article:modified_time" content="2026-12-06T21:13:21.000Z" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Introducing Teraplane: a programmable data plane in Go" />
+    <meta name="twitter:description" content="A 100G software router, a programmable packet processing engine, and a whole lot of fun with Go.  If you&#x27;ve followed my blog over the last few years, you probably know by now that I really enjoy making packets go fast in software. I&#x27;m a network engineer at heart, but I" />
+    <meta name="twitter:url" content="http://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/" />
+    <meta name="twitter:image" content="http://toonk.io/content/images/2026/12/teraplane-hero-2000x1125--2--1.png" />
+    <meta name="twitter:label1" content="Written by" />
+    <meta name="twitter:data1" content="Andree Toonk" />
+    <meta name="twitter:site" content="@atoonk" />
+    <meta name="twitter:creator" content="@atoonk" />
+    <meta property="og:image:width" content="2000" />
+    <meta property="og:image:height" content="1125" />
+    
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "publisher": {
+        "@type": "Organization",
+        "name": "Andree&#x27;s Musings",
+        "url": "http://toonk.io/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "http://toonk.io/content/images/2024/03/toonk-io-icon-1.png",
+            "width": 60,
+            "height": 60
+        }
+    },
+    "author": {
+        "@type": "Person",
+        "name": "Andree Toonk",
+        "image": {
+            "@type": "ImageObject",
+            "url": "http://toonk.io/content/images/2020/09/andreetoonk.png",
+            "width": 360,
+            "height": 360
+        },
+        "url": "http://toonk.io/author/andree/",
+        "sameAs": [
+            "http://toonk.io/about/",
+            "https://twitter.com/atoonk"
+        ]
+    },
+    "headline": "Introducing Teraplane: a programmable data plane in Go",
+    "url": "http://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/",
+    "datePublished": "2026-12-06T20:37:02.000Z",
+    "dateModified": "2026-12-06T21:13:21.000Z",
+    "image": {
+        "@type": "ImageObject",
+        "url": "http://toonk.io/content/images/2026/12/teraplane-hero-2000x1125--2--1.png",
+        "width": 2000,
+        "height": 1125
+    },
+    "description": "A 100G software router, a programmable packet processing engine, and a whole lot\nof fun with Go.\n\nIf you&#x27;ve followed my blog over the last few years, you probably know by now\nthat I really enjoy making packets go fast in software. I&#x27;m a network engineer\nat heart, but I also really enjoy writing software, particularly in Go.\nCombining those two has kept me quite entertained over the last few months :)\n\nThis summer, I started working on a project that brings a lot of those interests\ntogether. It&#x27;s",
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "http://toonk.io/"
+    }
+}
+    </script>
+
+    <meta name="generator" content="Ghost 3.34" />
+    <link rel="alternate" type="application/rss+xml" title="Andree&#x27;s Musings" href="../../rss/index.html" />
+
+    <link href="https://fonts.googleapis.com/css?family=Domine|Rubik:400,500,700&display=swap" rel="stylesheet">
+
+
+    <style amp-custom>.u-bgColor{background-color:#161D25}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}main{display:block}h1{font-size:2em;margin:.67em 0}pre{font-family:monospace,monospace;font-size:1em}a{background-color:transparent}abbr[title]{border-bottom:none;text-decoration:underline;-webkit-text-decoration:underline dotted;text-decoration:underline dotted}b,strong{font-weight:bolder}code,kbd,samp{font-family:monospace,monospace;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}img{border-style:none}button,input,optgroup,select,textarea{font-family:inherit;font-size:100%;line-height:1.15;margin:0}button,input{overflow:visible}button,select{text-transform:none}[type=button],[type=reset],[type=submit],button{-webkit-appearance:button}[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner,button::-moz-focus-inner{border-style:none;padding:0}[type=button]:-moz-focusring,[type=reset]:-moz-focusring,[type=submit]:-moz-focusring,button:-moz-focusring{outline:1px dotted ButtonText}fieldset{padding:.35em .75em .625em}legend{box-sizing:border-box;color:inherit;display:table;max-width:100%;padding:0;white-space:normal}progress{vertical-align:baseline}textarea{overflow:auto}[type=checkbox],[type=radio]{box-sizing:border-box;padding:0}[type=number]::-webkit-inner-spin-button,[type=number]::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}[type=search]::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}details{display:block}summary{display:list-item}[hidden],template{display:none}.kg-bookmark-container,body,figcaption,h1,h2,h3,h4,h5,h6{font-family:Rubik,Whitney SSm A,Whitney SSm B,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Open Sans,Helvetica Neue,sans-serif}.article-excerpt{font-family:Domine,Mercury SSm A,Mercury SSm B,Georgia,serif}.u-flexCenter{-webkit-box-align:center;align-items:center;display:-webkit-box;display:flex}.u-block{display:block}.u-relative{position:relative}.u-overflowHidden{overflow:hidden}.u-fontSizeSmaller{font-size:.875rem}.u-flex1{-webkit-box-flex:1;flex:1 1 auto}.u-absolute{position:absolute}.u-textCenter{text-align:center}.u-marginTop30{margin-top:30px}.u-container{margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px}*,:after,:before{box-sizing:border-box}body{font-size:1rem;font-style:normal;font-weight:400;letter-spacing:0;line-height:1.5em;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;-ms-text-size-adjust:100%;text-size-adjust:100%;color:#212529}a{color:#00a562;text-decoration:none;word-break:break-word}a:active,a:hover{outline:0}blockquote{border-left:4px solid #212529;font-size:1.125rem;font-style:italic;margin-left:-5px;margin-right:0;padding-bottom:2px;padding-left:20px}figure{margin:0;padding:0}img{-o-object-fit:cover;object-fit:cover;-o-object-position:center;object-position:center}figcaption{color:#6c757d;display:block;font-size:.875rem;font-style:normal;font-weight:400;margin-top:10px;text-align:center;width:100%}h1,h2,h3,h4,h5,h6{color:#111;font-style:normal;font-weight:700;line-height:1.2;margin:25px 0 0;word-break:break-word}h1{font-size:2rem}h2{font-size:1.75rem}h3{font-size:1.5rem}h4{font-size:1.375rem}h5{font-size:1.25rem}h6{font-size:1.125rem}strong{font-weight:700}p{margin:20px 0 0}hr{box-sizing:content-box;height:0;margin:1rem 0;overflow:visible;border:0;border-top:1px solid rgba(0,0,0,.1)}mark{background-color:transparent;background-image:linear-gradient(180deg,#d7fdd3,#d7fdd3);color:rgba(0,0,0,.8)}code,pre{font-family:Menlo,Courier,monospace;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-ms-hyphens:none;hyphens:none}p code{border-radius:2px;padding:1px 6px}p code,pre{background:#2a3644;color:#e5eff5;font-size:.875rem}pre{overflow-x:auto;margin:0;padding:20px;border:none;line-height:1.6em}pre code{padding:0;background:transparent}svg{width:100%;height:100%}svg:not(:root){overflow:hidden}table{border-collapse:collapse;border-spacing:0;display:inline-block;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol;font-size:1rem;line-height:1.5;margin:20px 0 0;max-width:100%;overflow-x:auto;vertical-align:top;white-space:nowrap;width:auto;-webkit-overflow-scrolling:touch}table td,table th{padding:6px 13px;border:1px solid #dfe2e5}table tr:nth-child(2n){background-color:#f6f8fa}table th{letter-spacing:.0125rem;text-transform:uppercase;font-weight:500}.header{position:relative;width:100%;height:50px;line-height:1}.logo-link{color:#fff;font-size:1.5rem;font-weight:500}.social-media a{background:#212529;border-radius:4px;color:#fff;display:inline-block;height:36px;margin:0 2px;padding:8px;vertical-align:middle;width:36px}.social-media svg{fill:#fff;stroke:none}.sidebar{width:280px;background:#fff}.sidebar ul{list-style:none;list-style-image:none;margin:18px 0 20px;padding:0}.sidebar ul li a{padding:6px 20px;font-weight:500;font-size:1rem;display:block}.sidebar .social-media{padding:20px;border-top:1px solid #ddd}.close-sidebar{height:50px;font-size:1.5625rem;line-height:3.125rem;text-align:right;padding-right:20px;color:#fff}.hamburgermenu{background-color:transparent;border:none;padding:0;height:48px;position:relative;-webkit-transition:-webkit-transform .4s;transition:-webkit-transform .4s;transition:transform .4s;transition:transform .4s,-webkit-transform .4s;width:48px;margin-right:-15px}.hamburgermenu span{background-color:#fff;display:block;height:2px;left:14px;margin-top:-1px;position:absolute;top:50%;width:20px}.hamburgermenu span:first-child{-webkit-transform:translateY(-6px);transform:translateY(-6px)}.hamburgermenu span:last-child{-webkit-transform:translateY(6px);transform:translateY(6px)}.main{max-width:500px;margin:0 auto}.article{padding-top:25px}.article-title{margin-top:0}.article-excerpt{margin-bottom:20px;margin-top:15px;color:#6c757d;font-size:1.25rem;line-height:1.4}.article-meta{color:#6c757d;margin:15px 0;font-size:.875rem}.article-body{font-family:Domine,Mercury SSm A,Mercury SSm B,Georgia,serif;line-height:1.7em;font-size:1.125rem;padding:20px 1rem}.article-body>*{margin-bottom:28px}.article-body a:not(.kg-bookmark-container){word-break:break-word;text-decoration:underline}.article-body ol,.article-body ul{padding-left:20px}.article-body ol li,.article-body ul li{margin-bottom:5px}.button--tags{border-radius:3px;color:#212529;display:inline-block;font-size:.875rem;font-weight:500;height:37px;line-height:2.1875rem;margin:0 8px 8px 0;padding:0 10px;border:2px solid #212529}.button--tags:before{content:"#"}.share-title{display:block;margin-bottom:8px}amp-social-share.custom-style{background-color:teal;background-image:url(https://raw.githubusercontent.com/google/material-design-icons/master/social/1x_web/ic_share_white_48dp.png);background-repeat:no-repeat;background-position:50%;background-size:contain}amp-social-share.rounded{border-radius:10%;background-size:85%}.related{padding-top:40px;padding-bottom:20px;margin-top:20px;background:#efefef}.related-title{border-bottom:1px solid rgba(0,0,0,.15);padding-bottom:15px;margin-bottom:30px;color:#212529;font-weight:500;font-size:1.25rem}.story-border{border-left:3px solid #cc116e;bottom:0;color:rgba(0,0,0,.2);font-size:2.25rem;font-weight:700;left:0;padding:15px 10px 10px;top:0;-webkit-text-fill-color:transparent;-webkit-text-stroke-width:1.4px;-webkit-text-stroke-color:#888}.story:nth-child(3n) .story-border{border-color:#f59e00}.story:nth-child(3n+2) .story-border{border-color:#26a8ed}.story-link{background-color:#fff;border-bottom:1px solid #e2e0e0;box-shadow:0 1px 7px rgba(0,0,0,.05);min-height:50px;padding:15px 15px 15px 55px}.story-title{color:#212529;line-height:1.2;font-size:1.0625rem;font-weight:500;margin:0}.kg-bookmark-container{display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;border:1px solid rgba(0,0,0,.1)}.kg-bookmark-content{padding:20px;-webkit-box-ordinal-group:2;order:1}.kg-bookmark-title{font-weight:500;line-height:1.2;font-size:1.125rem}.kg-bookmark-description{color:#6c757d;line-height:1.4;margin-top:10px;font-size:.875rem}.kg-bookmark-metadata{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;font-size:.875rem;margin-top:10px}.kg-bookmark-icon{margin-right:5px}.kg-bookmark-author:after{content:"•";margin:0 6px}.footer{background-color:#efefef;color:rgba(0,0,0,.44);padding-top:20px;font-size:.9375rem;padding-bottom:45px}</style>
+
+    <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+    <script async src="https://cdn.ampproject.org/v0.js"></script>
+    <script async custom-element="amp-sidebar" src="https://cdn.ampproject.org/v0/amp-sidebar-0.1.js"></script>
+    <script async custom-element="amp-social-share" src="https://cdn.ampproject.org/v0/amp-social-share-0.1.js"></script>
+
+    
+</head>
+<body class="amp-template">
+    <header class="header u-bgColor u-flexCenter u-container">
+    <div class="u-flex1">
+
+
+
+        <a href="../../index.html" class="logo-link">Andree&#x27;s Musings</a>
+    </div>
+
+    <button class="hamburgermenu" on="tap:sidenav.open" tabindex="0"><span></span><span></span><span></span></button>
+
+</header>
+
+    <main class="main">
+        
+<article class="article">
+    <header class="article-header u-container">
+        <h1 class="article-title">Introducing Teraplane: a programmable data plane in Go</h1>
+
+        
+
+        <hr>
+
+        <div class="article-meta">
+            <span class="author-name">By <a href="../../author/andree/index.html">Andree Toonk</a></span>
+
+            <span class="timestamp">
+                <time class="datetime" datetime="2026-12-06">6 days ago</time>
+            </span>
+
+            
+        </div>
+    </header>
+
+        <figure class="article-image u-block u-marginTop30">
+            <amp-img src="http://toonk.io/content/images/size/w600/2026/12/teraplane-hero-2000x1125--2--1.png" width="600" height="350" layout="responsive" alt="Introducing Teraplane: a programmable data plane in Go"></amp-img>
+        </figure>
+
+    <div class="article-body u-container"> <p><em>A 100G software router, a programmable packet processing engine, and a whole lot of fun with Go.</em></p>
+<p>If you've followed my blog over the last few years, you probably know by now that I really enjoy making packets go fast in software. I'm a network engineer at heart, but I also really enjoy writing software, particularly in Go. Combining those two has kept me quite entertained over the last few months :)</p>
+<p>This summer, I started working on a project that brings a lot of those interests together. It's called <strong>Teraplane</strong>, and I'm pretty excited to finally share it.</p>
+<p>Here's a little two-minute video to give you an idea of what Teraplane is all about.</p>
+<amp-youtube title="Teraplane - A programmable data plane written in Go" data-videoid="e7U1ACGjD9k" width="600" height="400" layout="responsive">
+</amp-youtube>
+<p>Teraplane is essentially two things:</p>
+<ul>
+<li>A high-performance, programmable data plane written in Go, designed to bypass the traditional Linux networking stack and make it easy to build your own network functions.</li>
+<li>A fully featured software router built on top of that data plane, with a Junos-inspired configuration interface, BGP, VRFs, MPLS, carrier-grade NAT, load balancing, WireGuard, and quite a bit more.</li>
+</ul>
+<p>And yes, it goes pretty fast! On a single 24-core server, I've been able to forward close to 148 million packets per second and fill a 100 Gbit/s link with plenty of CPU capacity to spare at larger packet sizes.</p>
+<p>Teraplane is open source, under the Apache 2.0 license, and the code is on <a href="https://github.com/atoonk/teraplane">GitHub</a>. I've also spent quite a bit of time on documentation, examples and video tutorials: the <a href="https://teraplane.mintlify.site">documentation</a> covers everything from installing it to full labs, and the <a href="https://teraplane.mintlify.site/videos">videos</a> walk through most of it step by step.</p>
+<h2 id="alittlebitofhistory">A little bit of history</h2>
+<p>Back in 2020, I wrote a series of blog posts exploring how fast we could make Linux forward packets. We looked at <a href="https://toonk.io/linux-kernel-and-measuring-network-throughput/">traditional Linux forwarding</a>, <a href="https://toonk.io/kernel-bypass-networking-with-fd-io-and-vpp/">kernel bypass networking with FD.io and VPP</a>, and eventually built an <a href="https://toonk.io/building-an-xdp-express-data-path-based-bgp-peering-router/">XDP-based BGP peering router</a>.</p>
+<p>What fascinated me then, and still does today, is just how much networking a relatively ordinary server can do if we change the way we process packets.</p>
+<p>Fast-forward a few years, and this summer I found myself exploring much of the same stuff again, but this time in Go.</p>
+<p>That resulted in a few projects:</p>
+<ul>
+<li><a href="https://github.com/atoonk/go-afxdp">go-afxdp</a>, a Go library for AF_XDP.</li>
+<li><a href="https://toonk.io/wireblast-building-a-line-rate-packet-generator-in-go-with-af_xdp/">Wireblast</a>, a 100G packet generator written in Go.</li>
+<li><a href="https://toonk.io/packetio/">packetio</a>, a common Go API for high-performance packet I/O using DPDK, AF_XDP, Mellanox Direct Verbs, and AF_PACKET.</li>
+<li>Some really fun experiments with <a href="https://toonk.io/wireguard-dpdk/">high-performance WireGuard</a>.</li>
+</ul>
+<p>At this point, I had a pretty nice way of getting packets from a NIC into a Go program, doing something with them, and sending them back out at essentially line rate.</p>
+<p>So naturally, the next question was: what else can we build with this?</p>
+<p>How about an entire router?</p>
+<h2 id="aprogrammabledataplaneingo">A programmable data plane in Go</h2>
+<p>First, let's talk a little about what I mean by a data plane.</p>
+<p>If you configure a Linux machine to act as a router, the Linux kernel does most of the interesting work. For each packet that arrives, it needs to figure out where to send it, possibly apply firewall rules, do some address translation, and eventually transmit it on another interface.</p>
+<p>Linux has lots of networking features, and with iptables and netfilter it is incredibly flexible. But that flexibility comes at a cost: at millions of small packets per second it is quite slow as a router or switch.</p>
+<p>What if we could take packets directly from the NIC and do all that work ourselves, in userspace, in Go? That's essentially what Teraplane does.</p>
+<p>The architecture is heavily inspired by <a href="https://fd.io/">VPP</a>. Rather than processing one packet at a time through an entire networking stack, Teraplane processes batches of packets through a graph of processing nodes.</p>
+<p>A simplified IPv4 forwarding path looks something like this:</p>
+<pre><code>ethernet-input
+     ↓
+  ip4-input
+     ↓
+  acl-input
+     ↓
+    nat44
+     ↓
+  ip4-lookup
+     ↓
+  ip4-rewrite
+     ↓
+      tx
+</code></pre>
+<p>Each of those nodes does a relatively small and well-defined piece of work. One parses the packet, another applies an ACL, another does a routing lookup, and so on.</p>
+<p>Instead of walking an individual packet through all those nodes, we take a batch of packets and process them together. We also have multiple workers doing this in parallel, each handling its own receive queue.</p>
+<p>This helps with CPU cache locality, reduces per-packet overhead, and gives us a nice way to scale across multiple cores. The part I'm particularly excited about is that these nodes are just Go code.</p>
+<p>If you want to implement your own packet processing logic, add another encapsulation protocol, experiment with a new way of doing load balancing, or implement some obscure networking feature you've always wanted, you can add your own node to the graph.</p>
+<p>You don't have to write an eBPF program or become an expert in DPDK to do that. You can focus on the networking problem you're interested in solving. Packet I/O, worker management, buffer management, routing tables, and much of the other machinery are already there.</p>
+<p>And because Teraplane builds on packetio, that same code can run over DPDK, AF_XDP, or Mellanox Direct Verbs without having to rewrite your packet processing logic for each of them.</p>
+<p>If, like me, you enjoy networking and programming in Go, I think this opens up a lot of fun possibilities.</p>
+<h2 id="sohowfastisit">So, how fast is it?</h2>
+<p>Of course, I couldn't build something like this without spending a fair amount of time (and money!)  benchmarking it :)</p>
+<p>My test setup consists of AMD EPYC 9275F machines with 24 physical cores and Mellanox ConnectX-6 Dx 100 GbE NICs.</p>
+<p>Here's a little preview of some of the numbers I've been seeing.</p>
+<p></p>
+<p>That 147.8 million packets per second number is particularly fun. For minimum-sized Ethernet frames, the theoretical maximum on a 100G link is about 148.8 Mpps. So basically we can forward at full line rate.</p>
+<p>Perhaps more interesting for practical use cases is how little CPU is needed once the packets get a little bigger. At 512-byte packets, we're filling the 100G link with zero packet loss while using around 9% of the machine's total CPU capacity.</p>
+<p>Not bad for a Go program!</p>
+<p>I've also spent quite a bit of time comparing Teraplane with VPP. VPP is an impressive piece of software and a useful reference point for this project. For plain IPv4 forwarding, VPP is still faster per core. Add a realistic ingress ACL, though, and the two are remarkably close. In my IPv6 forwarding tests, Teraplane actually comes out ahead.</p>
+<p>There are a few other interesting results, including the memory efficiency of the routing tables and the performance of very large ACLs, but I'll leave those for another blog post.</p>
+<p>For those interested in the details, I've documented the test setup, results, and trade-offs on the <a href="https://teraplane.mintlify.site/performance/overview">performance page</a>, including a <a href="https://teraplane.mintlify.site/performance/vs-vpp">comparison with VPP</a>.</p>
+<h2 id="letsbuildanactualrouter">Let's build an actual router</h2>
+<p>Having a fast data plane is fun, but as a network engineer, I also want something I can actually use as a router.</p>
+<p>One of the things I've always liked about Junos is the configuration model. You can make a bunch of changes, review them, commit them together, and roll back if something doesn't work out.</p>
+<p>So I implemented something similar in Teraplane. Here's what a very simple router configuration looks like:</p>
+<pre><code>system {
+    hostname router-1;
+}
+
+interfaces {
+    lan0 {
+        driver afxdp;
+        address 10.0.0.1/24;
+    }
+    wan0 {
+        driver afxdp;
+        address 203.0.113.2/24;
+    }
+}
+
+routing {
+    table main {
+        route 0.0.0.0/0 {
+            next-hop 203.0.113.1;
+        }
+    }
+}
+</code></pre>
+<p>If you've worked with Juniper routers before, this should look fairly familiar.</p>
+<p>Teraplane has a CLI called <code>teractl</code> that allows you to configure the router, inspect routing tables, look at interfaces, counters, NAT sessions, and so on.</p>
+<p>It also supports candidate configurations, configuration validation, diffs, commits, and my personal favorite: <code>commit confirmed</code>.</p>
+<p>Made a configuration change remotely and accidentally disconnected yourself from the router? Unless you confirm your commit, Teraplane will automatically roll back the change. Those of us who've spent enough time configuring routers remotely know how useful that is :)</p>
+<p>Everything you can do through the CLI is also available through a REST API, making it easy to integrate with other software and automation.</p>
+<h2 id="thebestofbothworldslinuxandauserspacedataplane">The best of both worlds: Linux and a userspace data plane</h2>
+<p>One of my favorite features in Teraplane is the Linux control plane integration. There's a bit of a trade-off when you bypass the Linux kernel. You get much better packet forwarding performance, but you also lose a lot of the networking functionality and ecosystem that made Linux such a useful networking platform in the first place.</p>
+<p>For example, what if I want to run FRRouting or BIRD?</p>
+<p>Both are excellent pieces of software. They already know how to do BGP, OSPF, IS-IS, and all sorts of interesting routing stuff. I certainly don't want to reimplement all of that.</p>
+<p>So why not let Linux do what it's good at and let Teraplane do what it's good at?</p>
+<p>With the Linux control plane enabled, Teraplane creates a corresponding tap interface in Linux for each participating data plane interface.</p>
+<p>Packets destined for the router itself, such as BGP sessions, OSPF hellos, ARP, and IPv6 neighbor discovery, are passed to Linux over this tap interface.  FRR or BIRD can interact with these interfaces just as they normally would.</p>
+<p></p>
+<p>As far as the kernel is concerned, the data plane interfaces exist within Linux, and when FRR installs a route in the Linux routing table, Teraplane learns about it and programs its own forwarding table. Basically each Teraplane interface can have a sibling interface with the same ip address in the kernel, so FRR and others can use those. And all routes from the kernel are programmed into the Teraplane data plane.</p>
+<p>This way, we can run the control plane protocols in Linux, while none of the transit traffic needs to go through the Linux networking stack. Best of both worlds! FRR decides where the packets should go. Teraplane makes sure they get there, very quickly.</p>
+<p>You can use the routing software you already know, with the forwarding performance of DPDK or AF_XDP. I think that's a really nice combination.</p>
+<p>Alternatively, Teraplane also has its own built-in BGP implementation using GoBGP and a userspace TCP/IP stack, so you don't necessarily need a separate routing daemon at all.</p>
+<p>There's a more detailed example in the <a href="https://teraplane.mintlify.site/configuration/linux-control-plane">FRR and BIRD tutorial</a>.</p>
+<p></p>
+<h2 id="whatcanwedowithit">What can we do with it?</h2>
+<p>Over the last few months, I've ended up implementing quite a few network functions in Teraplane. Here are some of the use cases I find particularly interesting.</p>
+<h3 id="carriergradenat">Carrier-grade NAT</h3>
+<p>IPv4 addresses aren't getting any cheaper, and for many network operators, carrier-grade NAT is still a pretty important part of their infrastructure.</p>
+<p>I've spent quite a bit of time on this one.</p>
+<p>Doing NAT fast is a very different problem from doing plain routing fast. We now need to keep track of potentially millions of sessions, allocate ports, manage timeouts, handle return traffic, and do all that across multiple cores.</p>
+<p>And then there's the logging problem. If you're an ISP sharing public IPv4 addresses among thousands of subscribers, you need a way to determine which subscriber was using a particular public IP and port at a particular time.</p>
+<p>Teraplane supports address pools, per-subscriber limits, endpoint-independent mappings, port-block allocation, deterministic NAT, IPFIX logging, and the Port Control Protocol (PCP).</p>
+<p>In one of my tests, Teraplane maintained just over five million concurrent NAT sessions while forwarding 66 million packets per second, with the entire process consuming about 2.6 GB of memory.</p>
+<p>All of that on a single server, in software, written in Go. I think that's pretty cool.</p>
+<p><a href="https://teraplane.mintlify.site/configuration/cgnat">More about carrier-grade NAT</a>.</p>
+<p></p>
+<h3 id="bgproutersddosfilteringandloadbalancing">BGP routers, DDoS filtering, and load balancing</h3>
+<p>Teraplane makes for a pretty capable Internet edge router.</p>
+<p>It supports full Internet routing tables, IPv4 and IPv6, multiple routing tables (VRFs), weighted ECMP, BGP, MPLS, and large access lists.</p>
+<p>The ACL implementation is particularly interesting for DDoS mitigation. One of the things I wanted to be able to do was install very large blocklists without having to walk a long list of firewall rules for every packet.</p>
+<p>I've tested it with a million ACL entries in a single filter. In a benchmark using entries of a uniform prefix length, it could still forward around 144 million packets per second.</p>
+<p>There's also a Layer 4 load balancer inspired by Google's Maglev, with weighted backends, consistent hashing, direct server return (DSR), and an API for external health-checking agents.</p>
+<p>If you're building something that needs to distribute or filter tens of millions of packets per second, having these capabilities available in a programmable data plane opens up some interesting options.</p>
+<h3 id="routingbasedonmorethanjustanipaddress">Routing based on more than just an IP address</h3>
+<p>Traditionally, routers make forwarding decisions based on the destination IP address.</p>
+<p>But what if you want to route traffic to Netflix over one ISP and traffic to GitHub over another? Or perhaps you have several transit providers and want to make different forwarding decisions based on the destination ASN or country.</p>
+<p>Teraplane has a feature I call intent-based forwarding.</p>
+<p>It allows you to make forwarding decisions based on applications, countries, ASNs, and other packet or flow properties. It can distribute traffic across multiple uplinks using weights, take the health of those uplinks into account, and keep individual flows pinned to the same path.</p>
+<p>The application classification is done using nDPI, which also makes it possible to build application-aware firewall policies.</p>
+<p>It's been quite fun to experiment with a router that knows a little more about the traffic it's forwarding than just the destination IP address.</p>
+<h3 id="reallyfastwireguard">Really fast WireGuard</h3>
+<p>Earlier this year, I wrote about some experiments with <a href="https://toonk.io/wireguard-dpdk/">WireGuard over DPDK</a>, where I managed to get a single WireGuard tunnel to process tens of millions of packets per second.</p>
+<p>One of the limitations of traditional WireGuard userspace implementations is that packets spend quite a bit of time moving between the Linux kernel and userspace.</p>
+<p>With Teraplane, we already have the packets in userspace. So why not keep them there?</p>
+<p>WireGuard is implemented directly in the Teraplane data plane, allowing us to route, encrypt, decrypt, filter, and forward traffic without having to send it through a traditional TUN interface and kernel UDP socket.</p>
+<p>There's also support for Tailscale, making it possible to experiment with high-performance Tailscale subnet routers and exit nodes.</p>
+<h3 id="buildyourownlittlecloud">Build your own little cloud</h3>
+<p>Another use case I really enjoy playing with is virtual networking.</p>
+<p>Teraplane supports vhost-user interfaces, which means a QEMU/KVM virtual machine can connect its virtio network interface directly to Teraplane using shared memory.</p>
+<p>Think of it as using Teraplane as your virtual switch and router instead of something like Open vSwitch.</p>
+<p>Combine that with VRFs, bridging, VXLAN, BGP EVPN, ACLs, and NAT, and you have many of the ingredients needed to build your own virtual networking infrastructure.</p>
+<p>For example, you could create multiple isolated VPCs, each with its own routing table and potentially overlapping IP address space, and have them all use a shared NAT gateway.</p>
+<p>I've documented an example of exactly that, with multiple VMs, each in its own isolated routing domain, sharing a single public IP address.</p>
+<p><a href="https://teraplane.mintlify.site/how-to/vpc-nat-gateway">Check out the VPC and shared NAT gateway example</a>.</p>
+<p></p>
+<h2 id="gettingstarted">Getting started</h2>
+<p>One of my goals with this project has been to make it approachable, both for people who want to use Teraplane as a router and for people who want to extend it.</p>
+<p>I've probably spent more time than I originally anticipated writing documentation, creating example configurations, and recording videos.</p>
+<p>The <a href="https://teraplane.mintlify.site/">documentation website</a> has a bunch of practical labs and tutorials covering everything from forwarding your first packet to setting up a BGP peering router, MPLS network, CGNAT gateway, or an EVPN-VXLAN fabric.</p>
+<p>You don't need a 100G NIC or a big server to get started either. Using AF_PACKET, you can experiment with Teraplane in a regular Linux VM with virtual Ethernet interfaces. Once you're happy with what you've built, you can move to a physical NIC and a faster driver.</p>
+<p>That's another thing I really like about having the packet I/O abstracted away from the data plane.</p>
+<h2 id="wrappingup">Wrapping up</h2>
+<p>I've been having a lot of fun with this project.</p>
+<p>I've always enjoyed that intersection between networking and software engineering, and I think we're at a point now where building interesting, high-performance networking software in Go is becoming surprisingly accessible.</p>
+<p>A lot of things that I would previously have associated with specialized networking hardware, or fairly involved C programming, are now things I can experiment with in a Go program on a relatively ordinary server.</p>
+<p>Teraplane is my attempt at making more of that possible.</p>
+<p>There's still plenty of work to do, and I have a long list of things I'd like to experiment with next. But I'm quite happy with where it is today, and it's time to share it.</p>
+<p>Whether you're interested in building a high-performance software router, experimenting with your own network functions, or just curious about how fast we can make packets go in Go, I hope you'll find something interesting in Teraplane.</p>
+<p>Have a look at the <a href="https://teraplane.mintlify.site/">documentation</a>, check out some of the <a href="https://teraplane.mintlify.site/videos">videos</a>, and let me know what you think!</p>
+<p>Cheers, Andree</p>
+ </div>
+
+
+    <footer class="share u-container u-marginTop30">
+        <span class="share-title">Share this:</span>
+        <amp-social-share class="rounded"
+        type="email"
+        width="36"
+        height="36"></amp-social-share>
+        <amp-social-share class="rounded"
+        type="facebook"
+        data-param-app_id="254325784911610"
+        width="36"
+        height="36"></amp-social-share>
+        <amp-social-share class="rounded"
+        type="twitter"
+        width="36"
+        height="36"></amp-social-share>
+        <amp-social-share class="rounded"
+        type="linkedin"
+        width="36"
+        height="36"></amp-social-share>
+        <amp-social-share class="rounded"
+        type="whatsapp"
+        width="36"
+        height="36"></amp-social-share>
+    </footer>
+
+</article>
+
+
+            </main>
+
+    <amp-sidebar id="sidenav" class="sidebar" layout="nodisplay" side="right">
+    <div class="close-sidebar u-bgColor" role="button" aria-label="close sidebar" on="tap:sidenav.close" tabindex="0">✕</div>
+
+    <ul class="nav" role="menu">
+    <li role="menuitem"><a href="../../index.html" class="nav-home">Home</a></li>
+    <li role="menuitem"><a href="../../contact/index.html" class="nav-contact">Contact</a></li>
+    <li role="menuitem"><a href="../../about/index.html" class="nav-about">About</a></li>
+</ul>
+
+    <div class="social-media">
+
+            <a href="https://twitter.com/atoonk" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 18 18" width="100%" height="100%"><path d="M12.077 2c-1.812 0-3.282 1.582-3.282 3.534 0 .277.03.547.085.806-2.728-.148-5.147-1.555-6.766-3.693-.283.522-.445 1.13-.445 1.777 0 1.226.58 2.308 1.46 2.942-.54-.02-1.05-.178-1.49-.443v.045c0 1.712 1.13 3.14 2.63 3.465-.28.08-.57.124-.87.124-.21 0-.418-.022-.62-.063.418 1.404 1.63 2.426 3.067 2.455-1.125.94-2.54 1.51-4.078 1.51-.267 0-.528-.02-.785-.05 1.46 1 3.185 1.59 5.04 1.59 6.037 0 9.34-5.39 9.34-10.06 0-.153-.005-.306-.01-.457.64-.5 1.197-1.12 1.637-1.83-.59.28-1.22.47-1.885.557.677-.437 1.198-1.13 1.443-1.955-.633.405-1.336.7-2.084.858C13.88 2.43 13.028 2 12.08 2"></path></svg>
+</a>
+
+
+
+
+    </div>
+
+</amp-sidebar>
+
+    <footer class="footer">
+        <section class="u-container copyright u-textCenter">
+            &copy; 2026 <a href="../../index.html">Andree&#x27;s Musings</a>
+        </section>
+    </footer>
+</body>
+</html>
