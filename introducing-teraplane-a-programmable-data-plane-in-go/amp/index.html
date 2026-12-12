@@ -18,7 +18,7 @@
     <meta property="og:url" content="https://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/" />
     <meta property="og:image" content="http://toonk.io/content/images/2026/12/teraplane-hero-2000x1125--2--1.png" />
     <meta property="article:published_time" content="2026-12-06T20:37:02.000Z" />
-    <meta property="article:modified_time" content="2026-12-12T16:16:11.000Z" />
+    <meta property="article:modified_time" content="2026-12-12T16:19:57.000Z" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Introducing Teraplane: a programmable data plane in Go" />
     <meta name="twitter:description" content="A 100G software router, a programmable packet processing engine, and a whole lot of fun with Go. Source code: https://github.com/atoonk/teraplane  If you&#x27;ve followed my blog over the last few years, you probably know by now that I really enjoy making packets go fast in software. I&#x27;m" />
@@ -64,7 +64,7 @@
     "headline": "Introducing Teraplane: a programmable data plane in Go",
     "url": "http://toonk.io/introducing-teraplane-a-programmable-data-plane-in-go/",
     "datePublished": "2026-12-06T20:37:02.000Z",
-    "dateModified": "2026-12-12T16:16:11.000Z",
+    "dateModified": "2026-12-12T16:19:57.000Z",
     "image": {
         "@type": "ImageObject",
         "url": "http://toonk.io/content/images/2026/12/teraplane-hero-2000x1125--2--1.png",
@@ -134,7 +134,7 @@
 
     <div class="article-body u-container"> <p><em>A 100G software router, a programmable packet processing engine, and a whole lot of fun with Go. Source code: <a href="https://github.com/atoonk/teraplane">https://github.com/atoonk/teraplane</a></em></p>
 <p>If you've followed my blog over the last few years, you probably know by now that I really enjoy making packets go fast in software. I'm a network engineer at heart, but I also really enjoy writing software, particularly in Go. Combining those two has kept me quite entertained over the last few months :)</p>
-<p>This summer, I started working on a project that brings a lot of those interests together. It's called <strong>Teraplane</strong>, and I'm pretty excited to finally share it.</p>
+<p>This summer, I started working on a project that brings a lot of those interests together. It's called <strong>Teraplane</strong>, and I'm excited to finally share it.</p>
 <p>Here's a little two-minute video to give you an idea of what Teraplane is all about.</p>
 <amp-youtube title="Teraplane - A programmable data plane written in Go" data-videoid="e7U1ACGjD9k" width="600" height="400" layout="responsive">
 </amp-youtube>
@@ -143,7 +143,7 @@
 <li>A high-performance, programmable data plane written in Go, designed to bypass the traditional Linux networking stack and make it easy to build your own network functions.</li>
 <li>A fully featured software router built on top of that data plane, with a Junos-inspired configuration interface, BGP, VRFs, MPLS, carrier-grade NAT, load balancing, WireGuard, and quite a bit more.</li>
 </ul>
-<p>And yes, it goes pretty fast! On a single 24-core server, I've been able to forward close to 148 million packets per second and fill a 100 Gbit/s link with plenty of CPU capacity to spare at larger packet sizes.</p>
+<p>And yes, it goes really fast! On a single 24-core server, I've been able to forward close to 148 million packets per second and fill a 100 Gbit/s link with plenty of CPU capacity to spare at larger packet sizes.</p>
 <p>Teraplane is open source, under the Apache 2.0 license, and the code is on <a href="https://github.com/atoonk/teraplane">GitHub</a>. I've also spent quite a bit of time on documentation, examples and video tutorials: the <a href="https://teraplane.mintlify.site">documentation</a> covers everything from installing it to full labs, and the <a href="https://teraplane.mintlify.site/videos">videos</a> walk through most of it step by step.</p>
 <h2 id="alittlebitofhistory">A little bit of history</h2>
 <p>Back in 2020, I wrote a series of blog posts exploring how fast we could make Linux forward packets. We looked at <a href="https://toonk.io/linux-kernel-and-measuring-network-throughput/">traditional Linux forwarding</a>, <a href="https://toonk.io/kernel-bypass-networking-with-fd-io-and-vpp/">kernel bypass networking with FD.io and VPP</a>, and eventually built an <a href="https://toonk.io/building-an-xdp-express-data-path-based-bgp-peering-router/">XDP-based BGP peering router</a>.</p>
